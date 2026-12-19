@@ -1,0 +1,27 @@
+FROM dunglas/frankenphp:1-php8.2
+
+RUN install-php-extensions \
+    pdo_mysql \
+    mysqli \
+    gd \
+    intl \
+    mbstring \
+    zip
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+WORKDIR /app
+
+COPY . .
+
+RUN composer install \
+    --no-dev \
+    --prefer-dist \
+    --optimize-autoloader \
+    --no-interaction
+
+COPY Caddyfile /etc/frankenphp/Caddyfile
+
+EXPOSE 80
+
+CMD ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile"]
